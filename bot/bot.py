@@ -144,6 +144,8 @@ async def start(message: Message, state: FSMContext):
         kb = ReplyKeyboardMarkup(
             keyboard=[[KeyboardButton(text="🛍 Открыть магазин", web_app=WebAppInfo(url=WEBAPP_URL))]],
             resize_keyboard=True,
+            is_persistent=True,
+            input_field_placeholder="Нажмите «🛍 Открыть магазин» ↓",
         )
         await message.answer_photo(
             FSInputFile(BASE / "images" / "paris.png"),
