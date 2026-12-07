@@ -1,0 +1,169 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Maison Démo</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f7f4ef;--card:#ffffff;--ink:#1a1714;--muted:#8a8078;--line:#e7e1d8;--accent:#1a1714;--gold:#b89a6e}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:rgba(247,244,239,.94);backdrop-filter:blur(10px);padding:18px 16px 10px;border-bottom:1px solid var(--line)}
+.logo{text-align:center;font-family:'Cormorant Garamond',serif;font-size:30px;letter-spacing:.22em;font-weight:600}
+.sub{text-align:center;font-size:10px;letter-spacing:.35em;color:var(--gold);margin-top:2px}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:14px 0 4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:none;border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:14px;color:var(--ink)}
+.tab.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.hero{margin:14px 16px 4px;padding:18px;border-radius:16px;background:#efe8dd;display:flex;justify-content:space-between;align-items:center}
+.hero b{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:600;display:block}
+.hero span{font-size:13px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:12px 16px 110px}
+.item{background:var(--card);border-radius:14px;overflow:hidden;cursor:pointer}
+.item img{width:100%;aspect-ratio:4/5;object-fit:cover;display:block;background:#fff}
+.meta{padding:10px 12px 12px}
+.name{font-size:13px;line-height:1.3;min-height:34px}
+.price{font-weight:600;font-size:15px;margin-top:6px}
+.sheet-bg{position:fixed;inset:0;background:rgba(20,16,12,.45);opacity:0;pointer-events:none;transition:.25s;z-index:20}
+.sheet-bg.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;max-height:92vh;overflow-y:auto;background:var(--bg);border-radius:22px 22px 0 0;transform:translateY(105%);transition:.3s cubic-bezier(.2,.8,.2,1);z-index:21;padding-bottom:110px}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:#d6cfc4;margin:10px auto}
+.close{position:absolute;right:14px;top:14px;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.9);font-size:18px}
+.pimg{width:100%;aspect-ratio:4/5;object-fit:cover;background:#fff;display:block}
+.pbody{padding:18px 18px 0}
+.pname{font-family:'Cormorant Garamond',serif;font-size:28px;font-weight:600;line-height:1.1}
+.pprice{font-size:20px;font-weight:600;margin:8px 0 14px}
+.pdesc{font-size:14px;line-height:1.55;color:#3d3630}
+.pcomp{font-size:12px;color:var(--muted);margin-top:8px}
+.label{font-size:11px;letter-spacing:.2em;color:var(--muted);margin:20px 0 10px}
+.sizes{display:flex;gap:8px}
+.size{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 0;font-size:14px}
+.size.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.pair{display:flex;gap:12px;align-items:center;background:#fff;border-radius:14px;padding:10px;margin-top:4px;cursor:pointer}
+.pair img{width:62px;height:78px;object-fit:cover;border-radius:8px}
+.pair small{display:block;color:var(--muted);font-size:12px;margin-top:3px}
+.row{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.row img{width:56px;height:70px;object-fit:cover;border-radius:8px;background:#fff}
+.row .t{flex:1;font-size:14px}
+.row .t small{display:block;color:var(--muted);margin-top:3px}
+.del{border:0;background:none;color:var(--muted);font-size:20px}
+.total{display:flex;justify-content:space-between;font-weight:600;font-size:17px;padding:16px 0}
+input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;font-size:15px;margin-bottom:10px;font-family:inherit}
+.dl{display:flex;gap:8px;margin-bottom:10px}
+.dl button{flex:1;border:1px solid var(--line);background:#fff;border-radius:10px;padding:12px 0;font-size:13px}
+.dl button.on{border-color:var(--ink);background:var(--ink);color:#fff}
+.btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;padding:16px;margin-top:8px;font-family:inherit}
+.fab{position:fixed;left:16px;right:16px;width:auto;bottom:16px;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.empty{color:var(--muted);text-align:center;padding:30px 0}
+.toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;transition:.3s;z-index:40}
+.toast.on{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">MAISON</div><div class="sub">DÉMO</div>
+  <div class="tabs" id="tabs"></div>
+</header>
+<div class="hero"><div><b>Новая коллекция</b><span>Парижская классика · доставка по России</span></div><span>→</span></div>
+<div class="grid" id="grid"></div>
+<button class="btn fab" id="fab"></button>
+
+<div class="sheet-bg" id="bg"></div>
+<div class="sheet" id="sheet"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const DATA={"cats": {"dresses": "Платья", "skirts": "Юбки", "blouses": "Блузки", "jackets": "Жакеты"}, "sizes": ["XS", "S", "M", "L"], "products": [{"id": "paris", "category": "jackets", "name": "Жакет «Paris»", "price": 24900, "description": "Укороченный жакет из кремового букле с чёрной отделкой и жемчужными пуговицами. Вечная классика: с юбкой — для офиса, с джинсами — на каждый день.", "composition": "70% хлопок, 30% вискоза", "pair": "tweed"}, {"id": "petite", "category": "dresses", "name": "Платье «Petite Noire»", "price": 16900, "description": "Маленькое чёрное платье из плотного крепа: приталенный силуэт, короткий рукав, пояс по талии.", "composition": "95% полиэстер, 5% эластан", "pair": "paris"}, {"id": "lesoir", "category": "dresses", "name": "Платье-смокинг «Le Soir»", "price": 27900, "description": "Чёрное платье-пальто в стиле смокинга: атласные лацканы, двубортная застёжка, пояс.", "composition": "80% шерсть, 20% полиэстер", "pair": "rubannoir"}, {"id": "coco", "category": "dresses", "name": "Платье-пальто «Coco»", "price": 29900, "description": "Длинное платье-пальто из бежевого твида с контрастной окантовкой и жемчужными пуговицами.", "composition": "60% шерсть, 40% хлопок", "pair": "ivoire"}, {"id": "nuit", "category": "dresses", "name": "Платье-комбинация «Nuit»", "price": 14900, "description": "Платье миди на тонких бретелях с летящей юбкой. Носите отдельно или с жакетом поверх.", "composition": "100% вискоза", "pair": "paris"}, {"id": "tweed", "category": "skirts", "name": "Юбка «Tweed»", "price": 15900, "description": "Твидовая юбка А-силуэта в чёрно-кремовую клетку с бахромой по подолу.", "composition": "65% шерсть, 35% полиэстер", "pair": "jabot"}, {"id": "noir", "category": "skirts", "name": "Юбка «Noir»", "price": 11900, "description": "Чёрная юбка-карандаш миди из атласа. Строгая длина и мягкий блеск.", "composition": "97% полиэстер, 3% эластан", "pair": "ruban"}, {"id": "safari", "category": "skirts", "name": "Юбка «Safari»", "price": 13900, "description": "Юбка миди цвета кэмел в стиле сафари: пуговицы, карманы и пояс.", "composition": "100% хлопок", "pair": "ivoire"}, {"id": "ruban", "category": "blouses", "name": "Блуза «Ruban»", "price": 12900, "description": "Блуза цвета айвори с воротником-бантом. Нежная и строгая одновременно.", "composition": "100% вискоза", "pair": "noir"}, {"id": "rubannoir", "category": "blouses", "name": "Блуза «Ruban Noir»", "price": 12900, "description": "Чёрная шифоновая блуза с объёмным бантом и манжетами.", "composition": "100% полиэстер", "pair": "safari"}, {"id": "jabot", "category": "blouses", "name": "Блуза «Jabot»", "price": 13900, "description": "Блуза цвета слоновой кости с воротником-жабо из каскада воланов.", "composition": "100% вискоза", "pair": "tweed"}, {"id": "ivoire", "category": "blouses", "name": "Рубашка «Ivoire»", "price": 11900, "description": "Кремовая рубашка с жемчужными пуговицами и широкими манжетами.", "composition": "100% вискоза", "pair": "noir"}]};
+const tg=window.Telegram&&Telegram.WebApp;
+if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#f7f4ef');tg.setBackgroundColor('#f7f4ef')}catch(e){}}
+const P=Object.fromEntries(DATA.products.map(p=>[p.id,p]));
+const rub=n=>n.toLocaleString('ru-RU').replace(/,/g,' ')+' ₽';
+let cat='all', cart=[], delivery='СДЭК';
+const $=id=>document.getElementById(id);
+
+function tabs(){
+  const t=[['all','Все']].concat(Object.entries(DATA.cats));
+  $('tabs').innerHTML=t.map(([k,v])=>`<button class="tab ${k===cat?'on':''}" onclick="setCat('${k}')">${v}</button>`).join('');
+}
+function setCat(k){cat=k;tabs();grid();window.scrollTo({top:0,behavior:'smooth'});haptic()}
+function grid(){
+  const items=DATA.products.filter(p=>cat==='all'||p.category===cat);
+  $('grid').innerHTML=items.map(p=>`<div class="item" onclick="openItem('${p.id}')"><img src="img/${p.id}.jpg" loading="lazy" alt=""><div class="meta"><div class="name">${p.name}</div><div class="price">${rub(p.price)}</div></div></div>`).join('');
+}
+function haptic(){try{tg&&tg.HapticFeedback.selectionChanged()}catch(e){}}
+function openSheet(html){$('sheet').innerHTML=html;$('sheet').scrollTop=0;$('sheet').classList.add('on');$('bg').classList.add('on');refreshBar()}
+function closeSheet(){$('sheet').classList.remove('on');$('bg').classList.remove('on');refreshBar()}
+$('bg').onclick=closeSheet;
+let selSize=null, curItem=null;
+function openItem(id){
+  const p=P[id]; curItem=id; selSize=null;
+  const pr=P[p.pair];
+  openSheet(`<button class="close" onclick="closeSheet()">✕</button>
+  <img class="pimg" src="img/${p.id}.jpg" alt="">
+  <div class="pbody">
+    <div class="pname">${p.name}</div>
+    <div class="pprice">${rub(p.price)}</div>
+    <div class="pdesc">${p.description}</div>
+    <div class="pcomp">Состав: ${p.composition}</div>
+    <div class="label">РАЗМЕР</div>
+    <div class="sizes">${DATA.sizes.map(s=>`<button class="size" onclick="pickSize(this,'${s}')">${s}</button>`).join('')}</div>
+    ${pr?`<div class="label">С ЭТИМ НОСЯТ</div><div class="pair" onclick="openItem('${pr.id}')"><img src="img/${pr.id}.jpg" alt=""><div>${pr.name}<small>${rub(pr.price)}</small></div></div>`:''}
+  </div>`);
+  haptic();
+}
+function pickSize(el,s){selSize=s;document.querySelectorAll('.size').forEach(b=>b.classList.remove('on'));el.classList.add('on');haptic();refreshBar()}
+function toast(t){$('toast').textContent=t;$('toast').classList.add('on');setTimeout(()=>$('toast').classList.remove('on'),1600)}
+function addToCart(){
+  if(!selSize){toast('Выберите размер');try{tg.HapticFeedback.notificationOccurred('warning')}catch(e){};return}
+  cart.push({id:curItem,size:selSize});
+  try{tg.HapticFeedback.notificationOccurred('success')}catch(e){}
+  toast('Добавлено в корзину'); closeSheet();
+}
+const total=()=>cart.reduce((s,i)=>s+P[i.id].price,0);
+function openCart(){
+  if(!cart.length){openSheet(`<div class="grab"></div><div class="pbody"><div class="pname">Корзина</div><div class="empty">Пока пусто</div></div>`);return}
+  openSheet(`<div class="grab"></div><div class="pbody">
+   <div class="pname">Корзина</div>
+   ${cart.map((i,n)=>`<div class="row"><img src="img/${i.id}.jpg" alt=""><div class="t">${P[i.id].name}<small>Размер ${i.size} · ${rub(P[i.id].price)}</small></div><button class="del" onclick="rm(${n})">×</button></div>`).join('')}
+   <div class="total"><span>Итого</span><span>${rub(total())}</span></div>
+   <div class="label">ОФОРМЛЕНИЕ</div>
+   <input id="nm" placeholder="Имя" autocomplete="name">
+   <input id="ph" placeholder="Телефон" type="tel" autocomplete="tel">
+   <div class="dl">${['СДЭК','Курьер','Самовывоз'].map(d=>`<button class="${d===delivery?'on':''}" onclick="setDl(this,'${d}')">${d}</button>`).join('')}</div>
+  </div>`);
+}
+function rm(n){cart.splice(n,1);openCart()}
+function setDl(el,d){delivery=d;document.querySelectorAll('.dl button').forEach(b=>b.classList.remove('on'));el.classList.add('on');haptic()}
+function checkout(){
+  const nm=($('nm')||{}).value||'', ph=($('ph')||{}).value||'';
+  if(!nm.trim()||!ph.trim()){toast('Заполните имя и телефон');return}
+  const order={items:cart,name:nm.trim().slice(0,60),phone:ph.trim().slice(0,30),delivery,total:total()};
+  if(tg&&tg.sendData){tg.sendData(JSON.stringify(order))}else{toast('Заказ оформлен (демо)')}
+}
+// bottom action: Telegram MainButton when available, otherwise own button
+function refreshBar(){
+  const open=$('sheet').classList.contains('on');
+  const inItem=open&&curItem&&$('sheet').querySelector('.sizes');
+  const inCart=open&&$('sheet').querySelector('#nm');
+  let text='',fn=null;
+  if(inItem){text=selSize?`В корзину · ${rub(P[curItem].price)}`:'Выберите размер';fn=addToCart}
+  else if(inCart){text=`Оформить заказ · ${rub(total())}`;fn=checkout}
+  else if(!open&&cart.length){text=`Корзина · ${cart.length} · ${rub(total())}`;fn=openCart}
+  if(tg&&tg.MainButton&&tg.platform!=='unknown'){
+    tg.MainButton.offClick(window._mb||(()=>{}));
+    if(text){window._mb=fn;tg.MainButton.setParams({text,color:'#1a1714',text_color:'#ffffff',is_visible:true});tg.MainButton.onClick(fn)}
+    else tg.MainButton.hide();
+    $('fab').style.display='none';
+  }else{
+    const b=$('fab'); if(text){b.textContent=text;b.onclick=fn;b.style.display='block'}else b.style.display='none';
+  }
+}
+const _o=openItem; 
+tabs();grid();refreshBar();
+</script>
+</body>
+</html>
