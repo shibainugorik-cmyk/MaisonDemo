@@ -59,11 +59,16 @@ input{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px
 .btn{display:block;width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;font-size:16px;font-weight:500;padding:16px;margin-top:8px;font-family:inherit}
 .fab{position:fixed;left:16px;right:16px;width:auto;bottom:16px;z-index:30;display:none;box-shadow:0 8px 24px rgba(0,0,0,.18)}
 .empty{color:var(--muted);text-align:center;padding:30px 0}
+.ribbon{background:#1a1714;color:#efe6d8;text-align:center;font-size:12px;padding:8px 12px;letter-spacing:.02em}
+.ribbon b{color:#fff}
+.note{font-size:12px;color:var(--muted);line-height:1.5;background:#efe8dd;border-radius:12px;padding:12px 14px;margin:6px 0 4px}
+textarea{width:100%;border:1px solid var(--line);background:#fff;border-radius:12px;padding:14px;font-size:15px;margin-bottom:10px;font-family:inherit;resize:none}
 .toast{position:fixed;left:50%;top:18px;transform:translate(-50%,-80px);background:var(--ink);color:#fff;padding:10px 16px;border-radius:999px;font-size:13px;transition:.3s;z-index:40}
 .toast.on{transform:translate(-50%,0)}
 </style>
 </head>
 <body>
+<div class="ribbon" onclick="pitch()">Демо-магазин от <b>@f1website</b> · хотите такой же? →</div>
 <header>
   <div class="logo">MAISON</div><div class="sub">DÉMO</div>
   <div class="tabs" id="tabs"></div>
@@ -82,7 +87,7 @@ const tg=window.Telegram&&Telegram.WebApp;
 if(tg){tg.ready();tg.expand();try{tg.setHeaderColor('#f7f4ef');tg.setBackgroundColor('#f7f4ef')}catch(e){}}
 const P=Object.fromEntries(DATA.products.map(p=>[p.id,p]));
 const rub=n=>n.toLocaleString('ru-RU').replace(/,/g,' ')+' ₽';
-let cat='all', cart=[], delivery='СДЭК';
+let cat='all', cart=[], delivery='СДЭК', form={nm:'',ph:'',ad:''};
 const $=id=>document.getElementById(id);
 
 function tabs(){
@@ -131,17 +136,24 @@ function openCart(){
    ${cart.map((i,n)=>`<div class="row"><img src="img/${i.id}.jpg" alt=""><div class="t">${P[i.id].name}<small>Размер ${i.size} · ${rub(P[i.id].price)}</small></div><button class="del" onclick="rm(${n})">×</button></div>`).join('')}
    <div class="total"><span>Итого</span><span>${rub(total())}</span></div>
    <div class="label">ОФОРМЛЕНИЕ</div>
-   <input id="nm" placeholder="Имя" autocomplete="name">
-   <input id="ph" placeholder="Телефон" type="tel" autocomplete="tel">
+   <input id="nm" placeholder="ФИО полностью" autocomplete="name" value="${form.nm}">
+   <input id="ph" placeholder="Телефон" type="tel" autocomplete="tel" value="${form.ph}">
+   <div class="label">ДОСТАВКА</div>
    <div class="dl">${['СДЭК','Курьер','Самовывоз'].map(d=>`<button class="${d===delivery?'on':''}" onclick="setDl(this,'${d}')">${d}</button>`).join('')}</div>
+   ${delivery==='Самовывоз'?'<div class="note">Самовывоз: г. Москва, ул. Примерная, 1 (демо-адрес)</div>':`<textarea id="ad" rows="3" placeholder="${delivery==='СДЭК'?'Город и адрес пункта СДЭК':'Город, улица, дом, квартира'}">${form.ad}</textarea>`}
+   <div class="note">✨ Это демо-магазин от <b>@f1website</b>. Владелец магазина получает каждый заказ сообщением в Telegram. За дополнительную плату магазин подключается к 1С, МойСклад или вашей CRM — остатки и цены обновляются автоматически.</div>
   </div>`);
 }
-function rm(n){cart.splice(n,1);openCart()}
-function setDl(el,d){delivery=d;document.querySelectorAll('.dl button').forEach(b=>b.classList.remove('on'));el.classList.add('on');haptic()}
+function rm(n){saveForm();cart.splice(n,1);openCart()}
+function saveForm(){['nm','ph','ad'].forEach(k=>{const e=$(k);if(e)form[k]=e.value})}
+function setDl(el,d){saveForm();delivery=d;haptic();openCart()}
 function checkout(){
-  const nm=($('nm')||{}).value||'', ph=($('ph')||{}).value||'';
-  if(!nm.trim()||!ph.trim()){toast('Заполните имя и телефон');return}
-  const order={items:cart,name:nm.trim().slice(0,60),phone:ph.trim().slice(0,30),delivery,total:total()};
+  saveForm();
+  const nm=form.nm.trim(), ph=form.ph.trim(), ad=delivery==='Самовывоз'?'Самовывоз':form.ad.trim();
+  if(nm.split(/\s+/).length<2){toast('Укажите ФИО полностью');return}
+  if(ph.replace(/\D/g,'').length<10){toast('Проверьте номер телефона');return}
+  if(delivery!=='Самовывоз'&&ad.length<8){toast('Укажите адрес доставки');return}
+  const order={items:cart,name:nm.slice(0,80),phone:ph.slice(0,30),delivery,address:ad.slice(0,200),total:total()};
   if(tg&&tg.sendData){tg.sendData(JSON.stringify(order))}else{toast('Заказ оформлен (демо)')}
 }
 // bottom action: Telegram MainButton when available, otherwise own button
@@ -163,6 +175,10 @@ function refreshBar(){
   }
 }
 const _o=openItem; 
+function pitch(){openSheet(`<div class="grab"></div><div class="pbody"><div class="pname">Хотите такой же магазин?</div>
+<div class="pdesc" style="margin-top:12px">Это демо-магазин от <b>@f1website</b>. Такой же можно сделать для вашего бренда:<br><br>
+• витрина с фото, ценами и размерами<br>• корзина и оформление заказа с ФИО и адресом<br>• онлайн-оплата<br>• каждый заказ приходит вам сообщением в Telegram<br>• за доп. плату — подключение к 1С, МойСклад или CRM</div>
+<div class="pprice" style="margin-top:16px">от 65 000 ₽</div><button class="btn" onclick="closeSheet()">Смотреть каталог</button></div>`)}
 tabs();grid();refreshBar();
 </script>
 </body>

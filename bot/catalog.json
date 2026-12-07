@@ -1,0 +1,137 @@
+{
+  "shop_name": "Maison Démo",
+  "categories": {
+    "dresses": "Платья",
+    "skirts": "Юбки",
+    "blouses": "Блузки",
+    "jackets": "Жакеты"
+  },
+  "sizes": [
+    "XS",
+    "S",
+    "M",
+    "L"
+  ],
+  "products": [
+    {
+      "id": "paris",
+      "category": "jackets",
+      "name": "Жакет «Paris»",
+      "price": 24900,
+      "description": "Укороченный жакет из кремового букле с чёрной отделкой и жемчужными пуговицами. Вечная классика: с юбкой — для офиса, с джинсами — на каждый день.",
+      "composition": "70% хлопок, 30% вискоза",
+      "pair": "tweed",
+      "photo": "images/paris.png"
+    },
+    {
+      "id": "petite",
+      "category": "dresses",
+      "name": "Платье «Petite Noire»",
+      "price": 16900,
+      "description": "Маленькое чёрное платье из плотного крепа: приталенный силуэт, короткий рукав, пояс по талии.",
+      "composition": "95% полиэстер, 5% эластан",
+      "pair": "paris",
+      "photo": "images/petite.png"
+    },
+    {
+      "id": "lesoir",
+      "category": "dresses",
+      "name": "Платье-смокинг «Le Soir»",
+      "price": 27900,
+      "description": "Чёрное платье-пальто в стиле смокинга: атласные лацканы, двубортная застёжка, пояс.",
+      "composition": "80% шерсть, 20% полиэстер",
+      "pair": "rubannoir",
+      "photo": "images/lesoir.png"
+    },
+    {
+      "id": "coco",
+      "category": "dresses",
+      "name": "Платье-пальто «Coco»",
+      "price": 29900,
+      "description": "Длинное платье-пальто из бежевого твида с контрастной окантовкой и жемчужными пуговицами.",
+      "composition": "60% шерсть, 40% хлопок",
+      "pair": "ivoire",
+      "photo": "images/coco.png"
+    },
+    {
+      "id": "nuit",
+      "category": "dresses",
+      "name": "Платье-комбинация «Nuit»",
+      "price": 14900,
+      "description": "Платье миди на тонких бретелях с летящей юбкой. Носите отдельно или с жакетом поверх.",
+      "composition": "100% вискоза",
+      "pair": "paris",
+      "photo": "images/nuit.png"
+    },
+    {
+      "id": "tweed",
+      "category": "skirts",
+      "name": "Юбка «Tweed»",
+      "price": 15900,
+      "description": "Твидовая юбка А-силуэта в чёрно-кремовую клетку с бахромой по подолу.",
+      "composition": "65% шерсть, 35% полиэстер",
+      "pair": "jabot",
+      "photo": "images/tweed.png"
+    },
+    {
+      "id": "noir",
+      "category": "skirts",
+      "name": "Юбка «Noir»",
+      "price": 11900,
+      "description": "Чёрная юбка-карандаш миди из атласа. Строгая длина и мягкий блеск.",
+      "composition": "97% полиэстер, 3% эластан",
+      "pair": "ruban",
+      "photo": "images/noir.png"
+    },
+    {
+      "id": "safari",
+      "category": "skirts",
+      "name": "Юбка «Safari»",
+      "price": 13900,
+      "description": "Юбка миди цвета кэмел в стиле сафари: пуговицы, карманы и пояс.",
+      "composition": "100% хлопок",
+      "pair": "ivoire",
+      "photo": "images/safari.png"
+    },
+    {
+      "id": "ruban",
+      "category": "blouses",
+      "name": "Блуза «Ruban»",
+      "price": 12900,
+      "description": "Блуза цвета айвори с воротником-бантом. Нежная и строгая одновременно.",
+      "composition": "100% вискоза",
+      "pair": "noir",
+      "photo": "images/ruban.png"
+    },
+    {
+      "id": "rubannoir",
+      "category": "blouses",
+      "name": "Блуза «Ruban Noir»",
+      "price": 12900,
+      "description": "Чёрная шифоновая блуза с объёмным бантом и манжетами.",
+      "composition": "100% полиэстер",
+      "pair": "safari",
+      "photo": "images/rubannoir.png"
+    },
+    {
+      "id": "jabot",
+      "category": "blouses",
+      "name": "Блуза «Jabot»",
+      "price": 13900,
+      "description": "Блуза цвета слоновой кости с воротником-жабо из каскада воланов.",
+      "composition": "100% вискоза",
+      "pair": "tweed",
+      "photo": "images/jabot.png"
+    },
+    {
+      "id": "ivoire",
+      "category": "blouses",
+      "name": "Рубашка «Ivoire»",
+      "price": 11900,
+      "description": "Кремовая рубашка с жемчужными пуговицами и широкими манжетами.",
+      "composition": "100% вискоза",
+      "pair": "noir",
+      "photo": "images/ivoire.png"
+    }
+  ]
+}
