@@ -135,7 +135,7 @@ function build() {
         el, img, it,
         x: innerWidth/2 + Math.cos(ang)*far, y: innerHeight/2 + Math.sin(ang)*far,
         vx: 0, vy: 0, angle: it.rot,
-        phase: Math.random()*10, speed: 7 + Math.random()*3,
+        phase: Math.random()*10, speed: ({pink:3.2, white:3.8, orange:4.4, blue:5})[it.img] * rnd(0.92, 1.08),
         seed: Math.random()*100, delay: i * 0.25,
         nextMove: 4 + i * 1.3 + Math.random() * 2,
       };
@@ -200,19 +200,19 @@ function tick(now) {
     // пора перелететь на новое место
     if (T > b.nextMove) {
       [b.tx, b.ty] = pickSpot(b);
-      b.nextMove = T + rnd(3.5, 7);
+      b.nextMove = T + rnd(5, 9);
     }
 
     const toX = b.tx - b.x, toY = b.ty - b.y, dist = Math.hypot(toX, toY);
     const flying = dist > 40;
 
     // лёгкое парение + волнистая траектория в полёте
-    const wob = flying ? 60 : 14;
-    const wx = Math.sin(T*0.7 + b.seed) * wob + Math.sin(T*2.6 + b.seed*2) * wob * 0.4;
-    const wy = Math.cos(T*0.9 + b.seed) * wob * 0.8 + Math.sin(T*3.1 + b.seed) * wob * 0.35;
+    const wob = flying ? 45 : 12;
+    const wx = Math.sin(T*0.5 + b.seed) * wob + Math.sin(T*1.7 + b.seed*2) * wob * 0.4;
+    const wy = Math.cos(T*0.6 + b.seed) * wob * 0.8 + Math.sin(T*2 + b.seed) * wob * 0.35;
 
     // плавно летит к цели (мягкая пружина)
-    const k = flying ? 3.2 : 9, c = flying ? 3.2 : 4.2;
+    const k = flying ? 1.5 : 7, c = flying ? 2.5 : 4;
     let ax = (b.tx + wx - b.x) * k, ay = (b.ty + wy - b.y) * k;
 
     // убегают от пальца
@@ -228,7 +228,7 @@ function tick(now) {
     b.vx += ax * dt; b.vy += ay * dt;
     const damp = Math.exp(-c * dt);
     b.vx *= damp; b.vy *= damp;
-    const v = Math.hypot(b.vx, b.vy), vmax = 1400;
+    const v = Math.hypot(b.vx, b.vy), vmax = 520 + (b.excite||0) * 900;
     if (v > vmax) { b.vx *= vmax / v; b.vy *= vmax / v; }
     b.x += b.vx * dt; b.y += b.vy * dt;
 
@@ -236,12 +236,12 @@ function tick(now) {
 
     // поворот: в полёте — головой по направлению, на месте — как в макете
     const heading = Math.atan2(b.vy, b.vx) * 180 / Math.PI + 90;
-    const want = v > 120 ? heading : b.it.rot + Math.sin(T*1.1 + b.seed) * 6;
+    const want = v > 90 ? heading : b.it.rot + Math.sin(T*1.1 + b.seed) * 6;
     let diff = ((want - b.angle + 540) % 360) - 180;
-    b.angle += diff * Math.min(1, dt * (v > 120 ? 3.5 : 1.5));
+    b.angle += diff * Math.min(1, dt * (v > 90 ? 2.5 : 1.2));
 
     // взмахи крыльев: быстрее, когда летит
-    const fs = b.speed * (1 + Math.min(v/350, 2.2) + b.excite*1.2);
+    const fs = b.speed * (1 + Math.min(v/600, 1) + b.excite*0.7);
     b.phase += fs * dt;
     const flap = 0.28 + 0.72 * Math.abs(Math.cos(b.phase));
     const sc = 1 + b.excite * 0.06;
