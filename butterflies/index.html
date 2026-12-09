@@ -55,6 +55,16 @@
   .bf { position:absolute; left:0; top:0; z-index:2; pointer-events:none; will-change:transform; }
   .bf img { display:block; width:100%; height:auto; will-change:transform; filter:drop-shadow(0 14px 18px rgba(80,0,10,.28)); }
 
+  .logo, nav a, .btn { white-space:nowrap; }
+  @media (max-width:1200px) {
+    header { padding:24px 32px; }
+    nav { gap:28px; }
+    nav a, .btn { font-size:15px; }
+    .btn { padding:12px 22px; }
+  }
+  @media (max-width:860px) {
+    nav { display:none; }
+  }
   /* Телефон */
   @media (max-aspect-ratio: 4/5) {
     header { padding:20px; }
